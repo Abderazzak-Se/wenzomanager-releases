@@ -234,3 +234,5 @@ jobs:
         with:
           path: .tried
           key: tried-${{ needs.check.outputs.sha }}
+
+# started by hand 2026-12-21
