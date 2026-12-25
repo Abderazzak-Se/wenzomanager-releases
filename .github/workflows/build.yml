@@ -209,6 +209,11 @@ jobs:
           echo "cert=$NEW" >> "$GITHUB_OUTPUT"
           OLD=$(cat "$RUNNER_TEMP/last_cert")
           echo "New APK key: $NEW / published key: ${OLD:-none yet}"
+          # the key of 2026-12-21 was retired on 2026-12-25 (its backup had been public): never sign with it
+          # again, and let the first APK with the new key follow it
+          RETIRED=d808427951eb
+          case "$NEW" in "$RETIRED"*) echo "::error title=Retired signing key::This APK is signed with the old key. Nothing was published."; exit 1;; esac
+          case "$OLD" in "$RETIRED"*) echo "The last APK here had the retired key: this one starts the new key."; OLD="";; esac
           if [ -n "$OLD" ] && [ "$NEW" != "$OLD" ]; then
             echo "::error title=Different signing key::The new APK is not signed with the same key as the APK already published here, so phones could not install it as an update. Nothing was published."
             exit 1
